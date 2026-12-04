@@ -128,6 +128,8 @@ Usamos 5 para alinhar e guardamos 3 para medir o erro.
 - [x] Atalhos para trocar entre app e minimapa e dar zoom (falta conferir no jogo).
 - [x] Escolher em qual tela o minimapa aparece, com botões e atalho.
 - [x] Marcar animais e itens sem sair do jogo (Ctrl+Alt+A e uma letra).
+- [x] Mapa desenhado próprio, com correções feitas à mão, como fundo principal (vai junto no Git).
+- [x] Tirar os pontos prontos que caem no meio do oceano.
 - [x] Lembrar tamanho, posição e transparência.
 
 **Pronta quando:** você jogar 30 minutos em janela sem borda sem o overlay atrapalhar.

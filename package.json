@@ -10,7 +10,8 @@
     "test": "vitest run",
     "check": "tsc --noEmit",
     "smoke": "npm run build && electron dist/smoke.cjs",
-    "comparar": "node tools/comparar/servidor.mjs"
+    "comparar": "node tools/comparar/servidor.mjs",
+    "desenhar": "electron tools/desenhar-mapa/gerar.cjs"
   },
   "devDependencies": {
     "@types/leaflet": "1.9.23",

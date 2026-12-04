@@ -1,11 +1,12 @@
 import type { MapData } from "../core/mapData";
-import { gridFromPixels, type RouteGrid } from "../core/routeGrid";
+import { gridFromDrawn, gridFromPixels, type RouteGrid } from "../core/routeGrid";
 import { pairPoint } from "./mapDrawing";
 
-/** 2 pixels da imagem são uns 23 metros. */
-const CELL_PIXELS = 2;
+/** Quadradinhos de uns 23 metros: 2 pixels da foto, ou 4 do desenho (que tem o dobro do tamanho). */
+const PHOTO_CELL_PIXELS = 2;
+const DRAWN_CELL_PIXELS = 4;
 
-/** Lê as cores do mapa para saber onde há mar, e junta os rios e lagos. */
+/** Lê as cores do mapa para saber onde há mar, rios, lagos e pedras. */
 export async function loadRouteGrid(data: MapData): Promise<RouteGrid | null> {
   const [base] = data.bases;
   const source = await window.tracker.loadMapPicture();
@@ -28,12 +29,16 @@ export async function loadRouteGrid(data: MapData): Promise<RouteGrid | null> {
   const { minX, maxX, minY, maxY } = base.bounds;
   const a = pairPoint([minX, minY]);
   const b = pairPoint([maxX, maxY]);
-  const grid = gridFromPixels(pixels, canvas.width, canvas.height, CELL_PIXELS, {
+  const area = {
     west: Math.min(a.east, b.east),
     east: Math.max(a.east, b.east),
     south: Math.min(a.north, b.north),
     north: Math.max(a.north, b.north),
-  });
+  };
+  // O desenho já tem os rios e as correções feitas à mão.
+  if (base.drawn) return gridFromDrawn(pixels, canvas.width, canvas.height, DRAWN_CELL_PIXELS, area);
+
+  const grid = gridFromPixels(pixels, canvas.width, canvas.height, PHOTO_CELL_PIXELS, area);
   for (const overlay of data.overlays) {
     if (overlay.category === "water") grid.addFresh(overlay.spots.map(pairPoint));
   }

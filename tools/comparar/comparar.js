@@ -4,14 +4,32 @@ const ALTURA = 977;
 const limites = [[0, 0], [ALTURA, LARGURA]];
 const $ = (id) => document.getElementById(id);
 
+const imagens = [];
 function criarMapa(id, imagem) {
   const mapa = L.map(id, { crs: L.CRS.Simple, minZoom: -1, maxZoom: 5, zoomSnap: 0.25, attributionControl: false, doubleClickZoom: false });
-  L.imageOverlay(imagem, limites).addTo(mapa);
+  imagens.push(L.imageOverlay(imagem, limites).addTo(mapa));
   mapa.fitBounds(limites);
   return mapa;
 }
 
 const mapas = [criarMapa("foto", "foto.webp"), criarMapa("desenhado", "desenhado.png")];
+
+// Gera o desenho de novo com as correções salvas e troca a imagem da direita.
+$("atualizar").addEventListener("click", async () => {
+  const botao = $("atualizar");
+  botao.disabled = true;
+  $("salvo").textContent = "Desenhando...";
+  try {
+    const resposta = await fetch("desenhar", { method: "POST" });
+    if (!resposta.ok) throw new Error(await resposta.text());
+    imagens[1].setUrl(`desenhado.png?v=${Date.now()}`);
+    $("salvo").textContent = `Desenho atualizado às ${new Date().toLocaleTimeString("pt-BR")}`;
+  } catch (erro) {
+    $("salvo").textContent = "Não consegui desenhar: " + String(erro.message ?? erro).slice(0, 120);
+  } finally {
+    botao.disabled = false;
+  }
+});
 
 // Quando um mapa anda, o outro vai junto.
 let andando = false;
@@ -79,7 +97,7 @@ const PALAVRAS = [
   [/^(rio|riacho|lago|lagoa)\b/, "Rio ou lago"], [/^(oceano|mar)\b/, "Oceano"],
   [/^(terra|campo|ilha)\b/, "Terra"], [/^(areia|praia)\b/, "Areia"],
   [/^(pedra|rocha|montanha)\b/, "Pedra"], [/^(mata|floresta)\b/, "Mata"],
-  [/^ponte\b/, "Ponte"], [/^vulc/, "Vulcão"],
+  [/^ponte\b/, "Ponte"], [/^vulc/, "Vulcão"], [/^porto\b/, "Porto"],
 ];
 function tipoPelaNota(nota) {
   const texto = nota.trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");

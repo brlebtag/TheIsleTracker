@@ -74,20 +74,31 @@ Os atalhos funcionam com o jogo na frente. Se outro programa já usar algum dele
 
 ## Mapa e dados prontos
 
-A imagem do mapa e os dados prontos (zonas, animais, água, lama e sal) **não vêm neste repositório**. Eles pertencem a terceiros, que não deram permissão para publicar.
+O **mapa desenhado** vem junto com o projeto, em `data/mapa-desenhado.png`. Ele tem cores lisas: oceano, rios e lagos, areia, pedra, mata, campo, pontes, vulcão e porto. Com ele, o app já abre com o mapa, e o caminho desvia da água e das montanhas.
 
-Sem esses arquivos, o app funciona, mas mostra só uma grade. Sua posição, seus lugares e o caminho continuam funcionando.
+A foto do mapa e os dados prontos (zonas, animais, água, lama e sal) **não vêm neste repositório**. Eles pertencem a terceiros, que não deram permissão para publicar. Sem eles, o app funciona com o mapa desenhado, mas sem zonas nem pontos prontos.
 
 Para usar, coloque os arquivos nestas pastas e rode `npm start` de novo:
 
 | Arquivo | Conteúdo |
 |---|---|
-| `data/bosch/evrima-map-gateway-v0.21.7.webp` | Imagem do mapa |
+| `data/bosch/evrima-map-gateway-v0.21.7.webp` | Foto do mapa (segunda opção de fundo) |
 | `data/bosch/map-tracker-data.js` | Zonas e nomes dos lugares |
 | `data/islemaps/pontos.json` | Animais, sal, estruturas e nomes das águas |
 | `data/islemaps/agua.png` e `lama.png` | Onde há água e lama |
 
-O `.gitignore` deixa essas pastas fora do Git, para não serem enviadas por engano.
+O `.gitignore` deixa essas pastas fora do Git, para não serem enviadas por engano. Pontos prontos que caem no meio do oceano são descartados ao montar o app.
+
+### Corrigir o mapa desenhado
+
+O desenho sai da foto do Bosch, e o que a cor não acerta é corrigido à mão:
+
+1. Rode `npm run comparar` e abra `http://localhost:5178`. A foto e o desenho aparecem lado a lado.
+2. Escolha **Riscar** e desenhe por cima do erro. Uma linha vira um traço; um risco fechado vira uma área.
+3. Escreva na anotação o que deve estar ali, como "rio", "terra", "ponte" ou "porto".
+4. Clique em **Atualizar desenho** para ver o resultado.
+
+As correções ficam em `data/correcoes-mapa.json`. Para gerar o desenho sem a ferramenta, rode `npm run desenhar`. Ele precisa da foto em `data/bosch`.
 
 ## Onde ficam seus dados
 
@@ -126,6 +137,8 @@ npm run smoke
 - `npm test` roda os testes do código.
 - `npm run check` confere os tipos do TypeScript.
 - `npm run smoke` abre o app com janelas invisíveis e confere as telas.
+- `npm run desenhar` gera o mapa desenhado a partir da foto e das correções.
+- `npm run comparar` abre a ferramenta de comparar e corrigir o mapa.
 
 O plano do projeto, com o que já foi feito e o que falta, está em [PLANO.md](PLANO.md).
 

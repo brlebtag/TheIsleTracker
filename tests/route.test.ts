@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { directionOf } from "../src/core/direction";
 import { makeGuide } from "../src/core/guide";
 import { findRoute, pointAhead } from "../src/core/route";
-import { FRESH, gridFromPixels, isRockColor, isSeaColor, LAND, markRocks, ROCK, RouteGrid, SEA } from "../src/core/routeGrid";
+import { DRAWN_PALETTE, FRESH, gridFromDrawn, gridFromPixels, isRockColor, isSeaColor, LAND, markRocks, ROCK, RouteGrid, SEA } from "../src/core/routeGrid";
 
 /** Grade com letras: "." terra, "~" água doce, "#" mar, "^" pedra. Cada letra tem 10 metros. */
 function draw(...lines: string[]): RouteGrid {
@@ -60,6 +60,15 @@ describe("grade do mapa", () => {
     markRocks(coast, new Float32Array(144).fill(1));
     expect(coast.kinds[6 * 12 + 2]).toBe(LAND);
     expect(coast.kinds[6 * 12 + 9]).toBe(ROCK);
+  });
+
+  it("lê o mapa desenhado pelas cores exatas", () => {
+    const color = (kind: number) => [...DRAWN_PALETTE.find((entry) => entry.kind === kind)!.rgb, 255];
+    // Quatro quadradinhos de 2 por 2: mar, água doce, pedra e terra (com 1 pixel de borda escura).
+    const row = (a: number, b: number) => [...color(a), ...color(a), ...color(b), ...color(b)];
+    const pixels = [...row(SEA, FRESH), ...row(SEA, FRESH), ...row(ROCK, LAND), ...[20, 30, 35, 255], ...color(ROCK), ...color(LAND), ...color(LAND)];
+    const grid = gridFromDrawn(pixels, 4, 4, 2, { west: 0, east: 40, south: -40, north: 0 });
+    expect([...grid.kinds]).toEqual([SEA, FRESH, ROCK, LAND]);
   });
 
   it("monta a grade pelas cores", () => {

@@ -159,3 +159,63 @@ export function gridFromPixels(
   markRocks(grid, Float32Array.from(rock, (amount, cell) => amount / total[cell]!));
   return grid;
 }
+
+/** Cores do mapa desenhado (tools/desenhar-mapa) e o tipo de chão de cada uma. */
+export const DRAWN_PALETTE: readonly { rgb: readonly [number, number, number]; kind: number }[] = [
+  { rgb: [31, 63, 99], kind: SEA },
+  { rgb: [74, 163, 223], kind: FRESH },
+  { rgb: [227, 214, 168], kind: LAND },
+  { rgb: [143, 139, 128], kind: ROCK },
+  { rgb: [63, 107, 52], kind: LAND },
+  { rgb: [134, 168, 90], kind: LAND },
+  { rgb: [196, 154, 98], kind: LAND },
+  { rgb: [107, 74, 63], kind: ROCK },
+  { rgb: [185, 179, 166], kind: LAND },
+];
+
+function nearestKind(red: number, green: number, blue: number): number {
+  let best = LAND;
+  let bestDistance = Number.POSITIVE_INFINITY;
+  for (const { rgb, kind } of DRAWN_PALETTE) {
+    const distance = (red - rgb[0]) ** 2 + (green - rgb[1]) ** 2 + (blue - rgb[2]) ** 2;
+    if (distance < bestDistance) {
+      bestDistance = distance;
+      best = kind;
+    }
+  }
+  return best;
+}
+
+/** Monta a grade a partir do mapa desenhado: cada quadradinho fica com o tipo mais comum nele. */
+export function gridFromDrawn(
+  pixels: ArrayLike<number>,
+  width: number,
+  height: number,
+  cellPixels: number,
+  area: Area,
+): RouteGrid {
+  const columns = Math.ceil(width / cellPixels);
+  const rows = Math.ceil(height / cellPixels);
+  const votes = new Uint16Array(columns * rows * 4);
+  for (let y = 0; y < height; y += 1) {
+    for (let x = 0; x < width; x += 1) {
+      const cell = Math.floor(y / cellPixels) * columns + Math.floor(x / cellPixels);
+      const at = (y * width + x) * 4;
+      votes[cell * 4 + nearestKind(pixels[at]!, pixels[at + 1]!, pixels[at + 2]!)]! += 1;
+    }
+  }
+  const kinds = new Uint8Array(columns * rows);
+  for (let cell = 0; cell < kinds.length; cell += 1) {
+    let best = LAND;
+    for (const kind of [SEA, FRESH, ROCK]) if (votes[cell * 4 + kind]! > votes[cell * 4 + best]!) best = kind;
+    kinds[cell] = best;
+  }
+  const perPixelX = (area.east - area.west) / width;
+  const perPixelY = (area.north - area.south) / height;
+  return new RouteGrid(columns, rows, kinds, {
+    west: area.west,
+    north: area.north,
+    east: area.west + columns * cellPixels * perPixelX,
+    south: area.north - rows * cellPixels * perPixelY,
+  });
+}

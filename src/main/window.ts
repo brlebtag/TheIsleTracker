@@ -53,7 +53,8 @@ async function loadMapPicture(file: string): Promise<string | null> {
   const image = (await loadMap(file))?.bases[0]?.image;
   if (!image) return null;
   const bytes = await readFile(path.join(path.dirname(file), path.basename(image)));
-  return `data:image/webp;base64,${bytes.toString("base64")}`;
+  const type = image.endsWith(".png") ? "image/png" : "image/webp";
+  return `data:${type};base64,${bytes.toString("base64")}`;
 }
 
 function isFilters(value: unknown): value is Filters {

@@ -14,8 +14,9 @@
         <button type="button" data-modo="ponto" title="Tecla P">Ponto</button>
         <button type="button" data-modo="riscar" title="Tecla R">Riscar</button>
       </div>
-      <label class="pincel">O que deve estar ali <select id="tipo-novo"><option>Rio ou lago</option><option>Oceano</option><option>Terra</option><option>Areia</option><option>Pedra</option><option>Mata</option><option>Ponte</option><option>Vulcão</option><option>Só anotação</option></select></label>
+      <label class="pincel">O que deve estar ali <select id="tipo-novo"><option>Rio ou lago</option><option>Oceano</option><option>Terra</option><option>Areia</option><option>Pedra</option><option>Mata</option><option>Ponte</option><option>Vulcão</option><option>Porto</option><option>Só anotação</option></select></label>
       <span>Linha vira um traço; risco fechado vira área. Escrever o tipo na anotação (rio, ponte, terra...) também vale.</span>
+      <button type="button" id="atualizar" title="Gera o desenho de novo com as suas correções">Atualizar desenho</button>
       <span id="vista" title="Parte da foto que está na tela, em pixels"></span>
       <span id="salvo" role="status"></span>
     </header>
@@ -27,7 +28,7 @@
           <h2>Marca <span id="form-n"></span></h2>
           <label>
             O que é
-            <select id="tipo"><option>Rio ou lago</option><option>Oceano</option><option>Terra</option><option>Areia</option><option>Pedra</option><option>Mata</option><option>Ponte</option><option>Vulcão</option><option>Só anotação</option></select>
+            <select id="tipo"><option>Rio ou lago</option><option>Oceano</option><option>Terra</option><option>Areia</option><option>Pedra</option><option>Mata</option><option>Ponte</option><option>Vulcão</option><option>Porto</option><option>Só anotação</option></select>
           </label>
           <label>Anotação <textarea id="nota" rows="3" maxlength="300" placeholder="Opcional"></textarea></label>
           <div class="botoes">

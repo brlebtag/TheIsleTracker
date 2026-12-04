@@ -4,6 +4,7 @@ import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { importMap } from "../src/core/mapImport.ts";
 import { paintedSpots, readPngAlpha } from "../src/core/paintedSpots.ts";
 import { importPoints } from "../src/core/pointsImport.ts";
+import { oceanTest } from "../src/core/oceanFilter.ts";
 import { clusterSpots } from "../src/core/spotClusters.ts";
 
 await rm("dist", { recursive: true, force: true });
@@ -38,7 +39,11 @@ await cp("src/renderer/index.html", "dist/index.html");
 await cp("src/renderer/minimap.html", "dist/minimap.html");
 await cp("src/renderer/quickmark.html", "dist/quickmark.html");
 
-// Os dados prontos são opcionais. Sem o mapa, o app mostra só a grade.
+// O mapa desenhado vai junto com o projeto. A foto e os dados prontos são opcionais.
+// Sem nenhum deles, o app mostra só a grade.
+const drawnImage = "data/mapa-desenhado.png";
+const drawnInfo = "data/mapa-desenhado.json";
+const oceanFile = "data/mapa-mar.png";
 const mapImage = "data/bosch/evrima-map-gateway-v0.21.7.webp";
 const mapSource = "data/bosch/map-tracker-data.js";
 const pointsSource = "data/islemaps/pontos.json";
@@ -49,16 +54,21 @@ const ICON_TILE = 60_000;
 /** Só a água e a lama viram ícones. As outras imagens continuam pintadas. */
 const WITH_MARKERS = ["water", "mud"];
 
-if (existsSync(mapImage) && existsSync(mapSource)) {
-  const { bounds: mapBounds, zones, names } = importMap(await readFile(mapSource, "utf8"));
-  const map = {
-    bases: [{ label: "Atual", image: "mapa.webp", bounds: mapBounds }],
-    zones,
-    points: [],
-    overlays: [],
-    names,
-  };
-  await cp(mapImage, "dist/mapa.webp");
+const hasDrawn = existsSync(drawnImage) && existsSync(drawnInfo);
+const hasBosch = existsSync(mapImage) && existsSync(mapSource);
+
+if (hasDrawn || hasBosch) {
+  const bosch = hasBosch ? importMap(await readFile(mapSource, "utf8")) : null;
+  const mapBounds = hasDrawn ? JSON.parse(await readFile(drawnInfo, "utf8")).bounds : bosch.bounds;
+  const map = { bases: [], zones: bosch?.zones ?? [], points: [], overlays: [], names: bosch?.names ?? [] };
+  if (hasDrawn) {
+    map.bases.push({ label: "Desenhado", image: "mapa-desenhado.png", bounds: mapBounds, drawn: true });
+    await cp(drawnImage, "dist/mapa-desenhado.png");
+  }
+  if (hasBosch) {
+    map.bases.push({ label: "Foto (Bosch)", image: "mapa.webp", bounds: bosch.bounds });
+    await cp(mapImage, "dist/mapa.webp");
+  }
 
   if (existsSync(pointsSource)) {
     const ready = importPoints(await readFile(pointsSource, "utf8"));
@@ -88,6 +98,21 @@ if (existsSync(mapImage) && existsSync(mapSource)) {
       map.overlays.push({ category, image, bounds, spots, markers });
       await cp(file, `dist/${image}`);
     }
+  }
+
+  // Tira os pontos prontos que caem no meio do oceano (o mapa do oceano sai de npm run desenhar).
+  if (existsSync(oceanFile)) {
+    const inOcean = oceanTest(readPngAlpha(await readFile(oceanFile)), mapBounds);
+    const before = map.points.length + map.overlays.reduce((n, o) => n + o.markers.length, 0);
+    map.points = map.points.filter(({ at }) => !inOcean(at));
+    for (const overlay of map.overlays) {
+      overlay.markers = overlay.markers.filter((at) => !inOcean(at));
+      overlay.spots = overlay.spots.filter((at) => !inOcean(at));
+    }
+    const after = map.points.length + map.overlays.reduce((n, o) => n + o.markers.length, 0);
+    console.log(`Oceano: tirei ${before - after} pontos e ícones que caíam no mar`);
+  } else {
+    console.log("Oceano: sem data/mapa-mar.png; rode npm run desenhar para tirar os pontos do mar");
   }
 
   await writeFile("dist/mapa.json", JSON.stringify(map));

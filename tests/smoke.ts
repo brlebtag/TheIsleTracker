@@ -61,7 +61,7 @@ async function checkMinimap(window: BrowserWindow, minimap: Minimap, file: strin
   expectEqual("minimapa não rouba o foco", small.isFocusable(), false);
   expectEqual("minimapa mostra você", await inside(`!!document.querySelector(".player")`), true);
   expectEqual("minimapa mostra a idade", await inside(`document.getElementById("age").textContent`), "agora");
-  expectEqual("minimapa tem o mapa", await inside(`document.querySelector(".map-image").naturalWidth`), 975);
+  expectEqual("minimapa abre o mapa desenhado", await inside(`(() => { const i = document.querySelector(".map-image"); return i.src.endsWith("mapa-desenhado.png") && i.naturalWidth === 1950; })()`), true);
   expectEqual(
     "você fica no meio do minimapa",
     await inside(`(() => {
@@ -237,17 +237,18 @@ async function checkMap(folder: string): Promise<void> {
   const page = <T>(code: string) => window.webContents.executeJavaScript(code) as Promise<T>;
   const amount = (selector: string) => page<number>(`document.querySelectorAll("${selector}").length`);
   await wait(800);
-  expectEqual("imagem do mapa aparece", await page(`document.querySelector(".map-image").naturalWidth`), 975);
+  expectEqual("o app abre o mapa desenhado", await page(`(() => { const i = document.querySelector(".map-image"); return i.src.endsWith("mapa-desenhado.png") && i.naturalWidth === 1950; })()`), true);
   expectEqual(
     "painel não cobre a ilha",
     await page(`document.querySelector(".map-image").getBoundingClientRect().right <= document.getElementById("panel").getBoundingClientRect().left`),
     true,
   );
   expectEqual("nomes aparecem", await amount(".place-name"), 35);
-  expectEqual("animais, sal, estruturas e nascimentos aparecem", await amount(".ready-point"), 428);
   expectEqual("camadas antigas começam desligadas", await amount(".overlay-old-migration, .overlay-old-sanctuary"), 0);
   expectEqual("imagem das estruturas aparece", await page(`document.querySelector(".overlay-structure").naturalWidth`), 2500);
   const ready = JSON.parse(await readFile(mapFile, "utf8")) as MapData;
+  // A quantidade depende dos dados: pontos no meio do oceano saem na montagem do app.
+  expectEqual("animais, sal, estruturas e nascimentos aparecem", await amount(".ready-point"), ready.points.length);
   for (const { category, markers } of ready.overlays.filter((item) => item.markers.length > 0)) {
     expectEqual(`ícones de ${category} aparecem`, await amount(`.patch-${category}`), markers.length);
   }

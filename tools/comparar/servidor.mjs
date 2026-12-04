@@ -1,6 +1,8 @@
 // Servidor só para este PC: mostra os dois mapas e guarda as suas marcações.
 import { createServer } from "node:http";
+import { execFile } from "node:child_process";
 import { readFile, rename, writeFile } from "node:fs/promises";
+import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -19,7 +21,7 @@ const FILES = {
   "/leaflet.js": [path.join(root, "node_modules/leaflet/dist/leaflet.js"), "text/javascript"],
   "/leaflet.css": [path.join(root, "node_modules/leaflet/dist/leaflet.css"), "text/css"],
   "/foto.webp": [path.join(root, "data/bosch/evrima-map-gateway-v0.21.7.webp"), "image/webp"],
-  "/desenhado.png": [path.join(root, "mapa-desenhado-previa.png"), "image/png"],
+  "/desenhado.png": [path.join(root, "data/mapa-desenhado.png"), "image/png"],
 };
 
 function isMarkList(value) {
@@ -46,6 +48,18 @@ async function readBody(request) {
   return body;
 }
 
+/** Roda o programa que desenha o mapa (tools/desenhar-mapa) e devolve o que ele escreveu. */
+function desenhar() {
+  const electron = createRequire(import.meta.url)("electron");
+  const programa = path.join(root, "tools/desenhar-mapa/gerar.cjs");
+  return new Promise((resolve, reject) => {
+    execFile(electron, [programa], { timeout: 120_000 }, (erro, saida, erros) => {
+      if (erro) reject(new Error(erros || erro.message));
+      else resolve(saida.trim());
+    });
+  });
+}
+
 const server = createServer(async (request, response) => {
   const url = new URL(request.url ?? "/", "http://localhost");
   try {
@@ -62,6 +76,11 @@ const server = createServer(async (request, response) => {
       await writeFile(`${MARKS_FILE}.novo`, JSON.stringify(marks, null, 2), "utf8");
       await rename(`${MARKS_FILE}.novo`, MARKS_FILE);
       response.writeHead(204).end();
+      return;
+    }
+    if (url.pathname === "/desenhar" && request.method === "POST") {
+      const saida = await desenhar();
+      response.writeHead(200, { "content-type": "text/plain; charset=utf-8" }).end(saida);
       return;
     }
     const file = FILES[url.pathname];

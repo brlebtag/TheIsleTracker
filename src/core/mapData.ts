@@ -44,6 +44,8 @@ export interface BaseMap {
   label: string;
   image: string;
   bounds: WorldBounds;
+  /** true no mapa desenhado, que tem cores lisas. */
+  drawn?: boolean;
 }
 
 /** Tudo o que vem pronto com o app. */

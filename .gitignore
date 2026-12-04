@@ -161,7 +161,5 @@ data/bosch/
 data/islemaps/
 
 
-# Prévias do mapa desenhado (feitas a partir da foto do Bosch) e o arquivo antigo de marcas
-mapa-comparacao.png
-mapa-desenhado-previa.png
+# Arquivo antigo de marcas da ferramenta de comparar (trocado por data/correcoes-mapa.json)
 tools/comparar/marcacoes.json
