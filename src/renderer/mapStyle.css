@@ -15,6 +15,25 @@
   transform: translate(-50%, -50%);
 }
 
+/* Nome das zonas em destaque, meio transparente, no meio de cada uma. */
+.zone-tag > span {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  color: var(--tag);
+  opacity: 0.7;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+  text-shadow: 0 0 3px #0b1014, 0 0 6px #0b1014;
+  pointer-events: none;
+}
+
+/* De longe, a etiqueta mostra só o nome. A cor já diz se é migração ou santuário. */
+.far .tag-kind {
+  display: none;
+}
+
 .my-place img {
   width: calc(var(--badge, 22px) + 8px);
   height: calc(var(--badge, 22px) + 8px);

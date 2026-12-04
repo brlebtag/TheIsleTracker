@@ -2,10 +2,10 @@ import { distance, type MapPoint } from "./projection";
 
 /** Cada tipo de lugar é um filtro no painel. Zonas são círculos; o resto são pontos. */
 export const CATEGORIES = [
-  { id: "migration", group: "Zonas", label: "Migração", color: "#7fd1ff", zone: true, markable: true },
+  { id: "migration", group: "Zonas", label: "Migração", color: "#ffd23f", zone: true, markable: true },
   { id: "mass-migration", group: "Zonas", label: "Migração em massa", color: "#c9a6ff", zone: true, markable: true },
   { id: "patrol", group: "Zonas", label: "Patrulha", color: "#ff8f8f", zone: true, markable: true },
-  { id: "sanctuary", group: "Zonas", label: "Santuário", color: "#b6f28b", zone: true, markable: true },
+  { id: "sanctuary", group: "Zonas", label: "Santuário", color: "#7dff4f", zone: true, markable: true },
   { id: "boar", group: "Animais", label: "Javali", color: "#c98a5a", zone: false, markable: true },
   { id: "deer", group: "Animais", label: "Cervo", color: "#e0b070", zone: false, markable: true },
   { id: "goat", group: "Animais", label: "Cabra", color: "#e8e0d0", zone: false, markable: true },
@@ -28,6 +28,9 @@ export const CATEGORIES = [
   { id: "old-migration", group: "Mapa antigo", label: "Migração antiga", color: "#4f7f99", zone: true, markable: false },
   { id: "old-sanctuary", group: "Mapa antigo", label: "Santuário antigo", color: "#7f9970", zone: true, markable: false },
 ] as const;
+
+/** Zonas que aparecem com destaque: contorno grosso, sombra escura e etiqueta. */
+export const HIGHLIGHTED_ZONES: ReadonlySet<string> = new Set(["migration", "sanctuary"]);
 
 export type Category = (typeof CATEGORIES)[number];
 export type CategoryId = Category["id"];

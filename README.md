@@ -8,7 +8,7 @@ Você copia a coordenada no jogo, e o app mostra onde você está, o que tem per
 ## O que ele faz
 
 - **Sua posição** no mapa, com a direção e o caminho que você fez.
-- **Zonas** de migração, patrulha e santuário.
+- **Zonas** de migração, patrulha e santuário. Migração (amarelo) e santuários (verde) aparecem em destaque, com o nome.
 - **Lugares** com animais, água, lama, sal e estruturas, com filtros.
 - **Mais perto:** o lugar mais próximo de cada tipo e a distância até ele.
 - **Seus lugares:** marque onde você está, e o app guarda no PC.

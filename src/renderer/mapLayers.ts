@@ -1,7 +1,14 @@
 import L from "leaflet";
 import type { Filters } from "../core/api";
 import type { MapData } from "../core/mapData";
-import { closestOnPolygon, distanceToPlace, findCategory, type Place } from "../core/places";
+import {
+  type Category,
+  closestOnPolygon,
+  distanceToPlace,
+  findCategory,
+  HIGHLIGHTED_ZONES,
+  type Place,
+} from "../core/places";
 import { distance, type MapPoint } from "../core/projection";
 import { create } from "./dom";
 import { badge } from "./icons";
@@ -66,6 +73,25 @@ export function placePopup(
   return box;
 }
 
+/** Sombra escura por baixo do contorno: a zona em destaque aparece em qualquer fundo. */
+const HALO: L.PathOptions = {
+  color: "#0b1014",
+  weight: 7,
+  opacity: 0.55,
+  fill: false,
+  interactive: false,
+  className: "zone-halo",
+};
+
+function zoneStyle(category: Category): L.PathOptions {
+  if (HIGHLIGHTED_ZONES.has(category.id)) {
+    return { color: category.color, weight: 3, opacity: 1, fillOpacity: 0.26 };
+  }
+  // Tracejada: a migração em massa cai em cima da migração, e as duas continuam visíveis.
+  const dash = category.id === "mass-migration" ? { dashArray: "8 6" } : {};
+  return { color: category.color, weight: 2, fillOpacity: 0.18, ...dash };
+}
+
 function badgeIcon(categoryId: string, className: string, mine = false): L.DivIcon {
   const image = create("img");
   image.src = badge(categoryId, mine);
@@ -97,6 +123,7 @@ export class MapLayers {
       const zoom = map.getZoom();
       const size = (zoom < -3.5 ? 17 : zoom < -2.5 ? 22 : 30) - small;
       map.getContainer().style.setProperty("--badge", `${size}px`);
+      map.getContainer().classList.toggle("far", zoom < -2.5);
     };
     map.on("zoomend", resize);
     resize();
@@ -216,21 +243,38 @@ export class MapLayers {
   private drawZone(zone: DrawnZone): void {
     const category = findCategory(zone.category);
     if (!category) return;
-    const shape = L.polygon(
-      zone.polygons.map((polygon) => [polygon.map(toLatLng)]),
-      {
-        color: category.color,
-        weight: 2,
-        fillOpacity: 0.18,
-        className: "ready-zone",
-        interactive: this.options.interactive,
-        bubblingMouseEvents: false,
-      },
-    );
+    const rings = zone.polygons.map((polygon) => [polygon.map(toLatLng)]);
+    const highlighted = HIGHLIGHTED_ZONES.has(category.id);
+    if (highlighted) L.polygon(rings, HALO).addTo(this.layer);
+    const shape = L.polygon(rings, {
+      ...zoneStyle(category),
+      className: "ready-zone",
+      interactive: this.options.interactive,
+      bubblingMouseEvents: false,
+    });
     const label = `${category.label}: ${zone.name}`;
     // Em uma zona, o destino é o lugar exato em que você clicou.
     this.goable(this.tip(shape, label, true), label, "", null);
     shape.addTo(this.layer);
+    // No minimapa, a etiqueta cobriria demais. Lá basta o contorno.
+    if (highlighted && this.options.interactive) this.drawTag(category, zone, shape.getCenter());
+  }
+
+  /**
+   * O nome fica no meio da zona, meio transparente, por cima da área.
+   * De longe, só o nome aparece; a cor diz o tipo.
+   */
+  private drawTag(category: Category, zone: DrawnZone, center: L.LatLng): void {
+    const tag = create("span");
+    tag.append(create("span", `${category.label} · `, "tag-kind"), zone.name);
+    tag.style.setProperty("--tag", category.color);
+    L.marker(center, {
+      icon: L.divIcon({ className: `zone-tag tag-${category.id}`, html: tag, iconSize: [0, 0] }),
+      interactive: false,
+      keyboard: false,
+      // Os ícones ficam por cima do nome.
+      zIndexOffset: -1000,
+    }).addTo(this.layer);
   }
 
   private drawPoint({ category, name, point }: DrawnPoint): void {
@@ -249,6 +293,9 @@ export class MapLayers {
     if (!category) return;
     const at = toLatLng(placePoint(place));
     const interactive = this.options.interactive;
+    if (place.radiusMeters !== undefined && HIGHLIGHTED_ZONES.has(category.id)) {
+      L.circle(at, { ...HALO, radius: place.radiusMeters }).addTo(this.layer);
+    }
     const shape =
       place.radiusMeters === undefined
         ? L.marker(at, {
@@ -257,10 +304,8 @@ export class MapLayers {
             interactive,
           })
         : L.circle(at, {
+            ...zoneStyle(category),
             radius: place.radiusMeters,
-            color: category.color,
-            weight: 2,
-            fillOpacity: 0.15,
             className: "my-zone",
             interactive,
             bubblingMouseEvents: false,

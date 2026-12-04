@@ -263,6 +263,10 @@ async function checkMap(folder: string): Promise<void> {
     true,
   );
   expectEqual("zonas ligadas aparecem", await amount(".ready-zone"), 19);
+  // Migração e santuários: todas as zonas ligadas no começo vêm com destaque.
+  expectEqual("zonas em destaque têm sombra", await amount(".zone-halo"), 19);
+  expectEqual("uma etiqueta por zona em destaque", await amount(".zone-tag"), 19);
+  expectEqual("etiqueta diz o tipo e o nome", await page(`[...document.querySelectorAll(".zone-tag > span")].some((t) => t.textContent === "Migração · Delta")`), true);
   for (const id of ["patrol", "mass-migration"]) {
     await page(`document.querySelector('[data-category="${id}"]').click()`);
   }
