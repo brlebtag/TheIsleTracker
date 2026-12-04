@@ -57,6 +57,11 @@ export class PlacesView {
       this.applyFilters();
     });
     this.applyFilters();
+    window.tracker.onPlaces((list) => {
+      this.places = list;
+      this.layers.setPlaces(list);
+      this.refreshPanel();
+    });
   }
 
   async load(): Promise<void> {

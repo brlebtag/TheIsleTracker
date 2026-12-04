@@ -1,12 +1,15 @@
 import { app, BrowserWindow, type WebContents } from "electron";
+import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import type { Filters, ReadPosition } from "../core/api";
 import { ClipboardWatcher } from "../core/clipboardWatcher";
+import { findCategory, type Place } from "../core/places";
 import type { MapData } from "../core/mapData";
 import { Minimap, type Shortcuts } from "./minimap";
 import { MinimapFile } from "./minimapFile";
 import { PlacesFile } from "./placesFile";
+import { QuickMark } from "./quickMark";
 
 const CHECK_INTERVAL_MS = 250;
 
@@ -33,6 +36,7 @@ export interface TrackerOptions {
 export interface Tracker {
   window: BrowserWindow;
   minimap: Minimap;
+  quickMark: QuickMark;
 }
 
 async function loadMap(file: string): Promise<MapData | null> {
@@ -93,6 +97,7 @@ export async function openTracker(options: TrackerOptions): Promise<Tracker> {
 
   const places = new PlacesFile(options.placesFile);
   let filters: Filters = { hidden: [], paint: false };
+  let lastRead: ReadPosition | null = null;
 
   const send = (target: BrowserWindow, channel: string, value?: unknown) => {
     if (!target.isDestroyed()) target.webContents.send(channel, value);
@@ -113,12 +118,29 @@ export async function openTracker(options: TrackerOptions): Promise<Tracker> {
     else window.minimize();
   };
 
+  // Marcação rápida: guarda o lugar da última posição lida e avisa as duas janelas.
+  const quickMark = new QuickMark({
+    quiet,
+    readAt: () => lastRead?.time ?? null,
+    onPick: async (categoryId) => {
+      const read = lastRead;
+      if (!read) throw new Error("Ainda não há posição");
+      const place: Place = { id: randomUUID(), category: categoryId as Place["category"], name: "", x: read.position.x, y: read.position.y };
+      const list = [...(await places.load()), place];
+      await places.save(list);
+      send(window, "places", list);
+      if (minimapWindow) send(minimapWindow, "places", list);
+      return findCategory(categoryId)?.label ?? "Lugar";
+    },
+  });
+
   let minimapWindow: BrowserWindow | null = null;
   const minimap = await Minimap.open({
     file: new MinimapFile(options.minimapFile),
     shortcuts: options.shortcuts,
     quiet,
     onToggle: toggle,
+    onQuickMark: () => quickMark.open(minimap.chosenDisplay()),
     onState: (state) => {
       send(window, "minimap", state);
       if (minimapWindow) send(minimapWindow, "minimap", state);
@@ -155,10 +177,12 @@ export async function openTracker(options: TrackerOptions): Promise<Tracker> {
 
   await window.loadFile(path.join(__dirname, "index.html"));
   await small.loadFile(path.join(__dirname, "minimap.html"));
+  await quickMark.load();
   send(small, "filters", filters);
 
   const watcher = new ClipboardWatcher(options.readText, (position) => {
     const read: ReadPosition = { position, time: Date.now() };
+    lastRead = read;
     send(window, "position", read);
     send(small, "position", read);
   });
@@ -166,7 +190,8 @@ export async function openTracker(options: TrackerOptions): Promise<Tracker> {
   window.on("closed", () => {
     clearInterval(timer);
     minimap.close();
+    quickMark.destroy();
   });
 
-  return { window, minimap };
+  return { window, minimap, quickMark };
 }

@@ -28,6 +28,8 @@ interface Options {
   quiet: boolean;
   /** Troca entre o app e o minimapa. */
   onToggle: () => void;
+  /** Abre a marcação rápida. */
+  onQuickMark: () => void;
   onState: (state: MinimapState) => void;
 }
 
@@ -142,6 +144,7 @@ export class Minimap {
     return [
       { keys: "Control+Alt+M", action: this.options.onToggle },
       { keys: "Control+Alt+N", action: () => this.nextScreen() },
+      { keys: "Control+Alt+A", action: this.options.onQuickMark },
       { keys: "Control+Alt+PageUp", action: () => zoom(ZOOM_STEP) },
       { keys: "Control+Alt+PageDown", action: () => zoom(-ZOOM_STEP) },
     ];
@@ -171,7 +174,7 @@ export class Minimap {
   }
 
   /** A tela escolhida ou, se ela não está ligada, a principal. */
-  private chosenDisplay(): Display {
+  chosenDisplay(): Display {
     const found = screen.getAllDisplays().find(({ id }) => id === this.settings.screen);
     return found ?? screen.getPrimaryDisplay();
   }

@@ -316,7 +316,7 @@ async function checkMap(folder: string): Promise<void> {
 
 async function run(folder: string): Promise<void> {
   const placesFile = path.join(folder, "lugares.json");
-  const { window, minimap } = await openTracker({
+  const { window, minimap, quickMark } = await openTracker({
     readText: async () => copied,
     mapFile: path.join(folder, "nao-existe.json"),
     placesFile,
@@ -412,6 +412,43 @@ async function run(folder: string): Promise<void> {
   expectEqual("apagar tira a zona do mapa", await count("migration"), "0");
   expectEqual("apagar tira a zona do arquivo", JSON.parse(await readFile(placesFile, "utf8")).length, 2);
   expectEqual("limpar apaga o caminho", await text("step"), "–");
+
+  // Marcação rápida: o atalho abre a janelinha, e a tecla J marca um javali onde você está.
+  const quick = quickMark.window;
+  const boarsBefore = Number(await count("boar"));
+  const savedBefore = JSON.parse(await readFile(placesFile, "utf8")).length;
+  pressed.get("Control+Alt+A")?.();
+  await wait(400);
+  expectEqual("atalho abre a marcação rápida", quick.isVisible(), true);
+  await photo(quick, "smoke-marcacao.png");
+  expectEqual(
+    "marcação rápida mostra há quanto tempo leu a posição",
+    /^Posição lida /.test(await quick.webContents.executeJavaScript(`document.getElementById("quando").textContent`)),
+    true,
+  );
+  await quick.webContents.executeJavaScript(`document.dispatchEvent(new KeyboardEvent("keydown", { key: "j" }))`);
+  await wait(500);
+  expectEqual(
+    "tecla J marca um javali",
+    await quick.webContents.executeJavaScript(`document.getElementById("aviso").textContent`),
+    "Javali marcado!",
+  );
+  const saved = JSON.parse(await readFile(placesFile, "utf8"));
+  expectEqual("marca vai para o arquivo", saved.length, savedBefore + 1);
+  expectEqual("marca é um javali", saved.at(-1).category, "boar");
+  expectEqual("o painel conta o javali novo", Number(await count("boar")), boarsBefore + 1);
+  expectEqual(
+    "o minimapa mostra a marca nova",
+    await minimap.window.webContents.executeJavaScript(`document.querySelectorAll(".my-place").length`),
+    saved.filter((place: { radiusMeters?: number }) => place.radiusMeters === undefined).length,
+  );
+  await wait(800);
+  expectEqual("a janelinha fecha sozinha", quick.isVisible(), false);
+  pressed.get("Control+Alt+A")?.();
+  await wait(300);
+  await quick.webContents.executeJavaScript(`document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }))`);
+  await wait(300);
+  expectEqual("Esc fecha sem marcar", `${quick.isVisible()},${JSON.parse(await readFile(placesFile, "utf8")).length}`, `false,${savedBefore + 1}`);
 }
 
 // Sem a placa de vídeo, a foto da tela funciona em qualquer PC.

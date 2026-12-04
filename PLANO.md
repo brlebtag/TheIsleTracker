@@ -127,6 +127,7 @@ Usamos 5 para alinhar e guardamos 3 para medir o erro.
 - [x] Cliques atravessam o minimapa e chegam ao jogo (falta conferir no jogo).
 - [x] Atalhos para trocar entre app e minimapa e dar zoom (falta conferir no jogo).
 - [x] Escolher em qual tela o minimapa aparece, com botões e atalho.
+- [x] Marcar animais e itens sem sair do jogo (Ctrl+Alt+A e uma letra).
 - [x] Lembrar tamanho, posição e transparência.
 
 **Pronta quando:** você jogar 30 minutos em janela sem borda sem o overlay atrapalhar.

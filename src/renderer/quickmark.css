@@ -1,0 +1,96 @@
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #10151a;
+  color: #e6edf2;
+  font: 14px/1.35 "Segoe UI", system-ui, sans-serif;
+  user-select: none;
+}
+
+body {
+  padding: 14px 16px;
+  border: 2px solid #ffb347;
+  border-radius: 10px;
+}
+
+h1 {
+  margin: 0 0 4px;
+  font-size: 18px;
+}
+
+#quando {
+  margin: 0 0 10px;
+  color: #9fb0ba;
+}
+
+#quando.velha {
+  color: #f2c66d;
+}
+
+#opcoes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#opcoes button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 4px 6px;
+  border: 1px solid #31414a;
+  border-radius: 6px;
+  background: #18222a;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+#opcoes button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+#opcoes kbd {
+  min-width: 20px;
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: #ffb347;
+  color: #10151a;
+  font: 700 13px "Segoe UI", sans-serif;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+#opcoes img {
+  width: 22px;
+  height: 22px;
+}
+
+#aviso {
+  min-height: 1.4em;
+  margin: 10px 0 0;
+  color: #b6f28b;
+  font-weight: 600;
+}
+
+#aviso.erro {
+  color: #ff8f8f;
+}
+
+.dica {
+  margin: 4px 0 0;
+  color: #9fb0ba;
+  font-size: 12px;
+}

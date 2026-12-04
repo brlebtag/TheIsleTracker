@@ -159,3 +159,9 @@ vite.config.ts.timestamp-*
 # Arte e dados de terceiros (Bosch Island e islemaps.com): não publicar sem permissão
 data/bosch/
 data/islemaps/
+
+
+# Prévias do mapa desenhado (feitas a partir da foto do Bosch) e o arquivo antigo de marcas
+mapa-comparacao.png
+mapa-desenhado-previa.png
+tools/comparar/marcacoes.json

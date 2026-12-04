@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>Comparar mapas</title>
+    <link rel="stylesheet" href="leaflet.css" />
+    <link rel="stylesheet" href="comparar.css" />
+  </head>
+  <body>
+    <header>
+      <strong>Comparar mapas</strong>
+      <div class="modos" role="group" aria-label="Modo">
+        <button type="button" data-modo="mover" title="Tecla M">Mover</button>
+        <button type="button" data-modo="ponto" title="Tecla P">Ponto</button>
+        <button type="button" data-modo="riscar" title="Tecla R">Riscar</button>
+      </div>
+      <label class="pincel">O que deve estar ali <select id="tipo-novo"><option>Rio ou lago</option><option>Oceano</option><option>Terra</option><option>Areia</option><option>Pedra</option><option>Mata</option><option>Ponte</option><option>Vulcão</option><option>Só anotação</option></select></label>
+      <span>Linha vira um traço; risco fechado vira área. Escrever o tipo na anotação (rio, ponte, terra...) também vale.</span>
+      <span id="vista" title="Parte da foto que está na tela, em pixels"></span>
+      <span id="salvo" role="status"></span>
+    </header>
+    <main>
+      <section><h2>Foto (atual)</h2><div id="foto" class="mapa"></div></section>
+      <section><h2>Desenhado</h2><div id="desenhado" class="mapa"></div></section>
+      <aside>
+        <form id="form" hidden>
+          <h2>Marca <span id="form-n"></span></h2>
+          <label>
+            O que é
+            <select id="tipo"><option>Rio ou lago</option><option>Oceano</option><option>Terra</option><option>Areia</option><option>Pedra</option><option>Mata</option><option>Ponte</option><option>Vulcão</option><option>Só anotação</option></select>
+          </label>
+          <label>Anotação <textarea id="nota" rows="3" maxlength="300" placeholder="Opcional"></textarea></label>
+          <div class="botoes">
+            <button type="submit">Salvar</button>
+            <button type="button" id="apagar" class="perigo">Apagar</button>
+          </div>
+        </form>
+        <h2>Marcas e riscos</h2>
+        <p id="vazio">Nenhuma marca ainda.</p>
+        <ol id="lista"></ol>
+      </aside>
+    </main>
+    <script src="leaflet.js"></script>
+    <script src="comparar.js"></script>
+  </body>
+</html>

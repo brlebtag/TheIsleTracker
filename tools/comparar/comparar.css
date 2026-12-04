@@ -1,0 +1,31 @@
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { display: flex; flex-direction: column; background: #10151a; color: #e6edf2; font: 14px/1.4 "Segoe UI", system-ui, sans-serif; }
+header { display: flex; gap: 16px; align-items: center; padding: 8px 12px; border-bottom: 1px solid #31414a; }
+header span { color: #9fb0ba; }
+#vista { margin-left: auto; padding: 2px 8px; border-radius: 6px; background: #22303a; color: #ffb347; font-variant-numeric: tabular-nums; }
+#salvo { color: #b6f28b; }
+main { flex: 1; display: grid; grid-template-columns: 1fr 1fr 300px; min-height: 0; }
+section { display: flex; flex-direction: column; min-height: 0; border-right: 1px solid #31414a; }
+h2 { margin: 0; padding: 6px 10px; font-size: 14px; }
+.mapa { flex: 1; background: #1f3f63; }
+.mapa[data-modo="ponto"] { cursor: crosshair; }
+.mapa[data-modo="riscar"], .mapa[data-modo="riscar"] .leaflet-interactive { cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='20' height='20'><circle cx='10' cy='10' r='4' fill='%23ff7a3d' stroke='white' stroke-width='2'/></svg>") 10 10, crosshair; }
+.modos { display: flex; gap: 4px; }
+.pincel { display: flex; gap: 6px; align-items: center; margin: 0; }
+.pincel select { width: auto; margin: 0; }
+.modos button[aria-pressed="true"] { border-color: #ff7a3d; background: #4a2a18; }
+aside { overflow-y: auto; padding: 8px 12px; }
+aside h2 { padding: 6px 0; }
+label { display: block; margin-bottom: 8px; }
+select, textarea { width: 100%; margin-top: 3px; padding: 6px; border: 1px solid #41555f; border-radius: 6px; background: #0c1115; color: inherit; font: inherit; }
+button { padding: 6px 12px; border: 1px solid #41555f; border-radius: 6px; background: #22303a; color: inherit; font: inherit; cursor: pointer; }
+.botoes { display: flex; gap: 8px; }
+.perigo { border-color: #7a3b3b; }
+#form { padding: 8px; margin-bottom: 12px; border: 1px solid #ff4fd8; border-radius: 8px; }
+#lista { padding-left: 0; list-style: none; }
+#lista li { padding: 6px; margin-bottom: 4px; border-radius: 6px; background: #18222a; cursor: pointer; }
+#lista li.ativa { outline: 2px solid #ff4fd8; }
+#lista small { display: block; color: #9fb0ba; }
+.marca { display: grid; place-items: center; width: 24px; height: 24px; margin: -12px 0 0 -12px; border: 2px solid #10151a; border-radius: 50%; background: #ff4fd8; color: #10151a; font-weight: 700; font-size: 12px; }
+.marca.ativa { background: #fff; }

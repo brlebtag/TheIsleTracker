@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "comparar-mapas",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["tools/comparar/servidor.mjs"],
+      "port": 5178
+    }
+  ]
+}

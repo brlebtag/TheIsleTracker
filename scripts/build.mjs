@@ -23,7 +23,11 @@ await build({
 
 await build({
   ...common,
-  entryPoints: { app: "src/renderer/app.ts", minimap: "src/renderer/minimap.ts" },
+  entryPoints: {
+    app: "src/renderer/app.ts",
+    minimap: "src/renderer/minimap.ts",
+    quickmark: "src/renderer/quickmark.ts",
+  },
   outdir: "dist",
   platform: "browser",
   format: "iife",
@@ -32,6 +36,7 @@ await build({
 
 await cp("src/renderer/index.html", "dist/index.html");
 await cp("src/renderer/minimap.html", "dist/minimap.html");
+await cp("src/renderer/quickmark.html", "dist/quickmark.html");
 
 // Os dados prontos são opcionais. Sem o mapa, o app mostra só a grade.
 const mapImage = "data/bosch/evrima-map-gateway-v0.21.7.webp";

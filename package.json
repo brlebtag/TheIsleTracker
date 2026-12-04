@@ -9,7 +9,8 @@
     "start": "npm run build && electron .",
     "test": "vitest run",
     "check": "tsc --noEmit",
-    "smoke": "npm run build && electron dist/smoke.cjs"
+    "smoke": "npm run build && electron dist/smoke.cjs",
+    "comparar": "node tools/comparar/servidor.mjs"
   },
   "devDependencies": {
     "@types/leaflet": "1.9.23",

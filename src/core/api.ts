@@ -50,6 +50,11 @@ export interface TrackerApi {
   onGuide(callback: (guide: Guide | null) => void): void;
   clearTrail(): void;
   onClearTrail(callback: () => void): void;
+  quickState(): Promise<{ readAt: number | null }>;
+  /** Marca o lugar da última posição. Devolve o nome do tipo. */
+  pickQuick(categoryId: string): Promise<string>;
+  closeQuick(): void;
+  onQuickOpen(callback: (state: { readAt: number | null }) => void): void;
   minimapState(): Promise<MinimapState>;
   changeMinimap(change: Partial<MinimapSettings>): void;
   moveMinimap(moving: boolean): void;
