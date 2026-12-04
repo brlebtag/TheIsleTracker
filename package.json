@@ -1,0 +1,23 @@
+{
+  "name": "the-isle-tracker",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Mostra sua posição no mapa do The Isle: Evrima",
+  "main": "dist/main.cjs",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "start": "npm run build && electron .",
+    "test": "vitest run",
+    "check": "tsc --noEmit",
+    "smoke": "npm run build && electron dist/smoke.cjs"
+  },
+  "devDependencies": {
+    "@types/leaflet": "1.9.23",
+    "@types/node": "26.6.11",
+    "electron": "45.6.1",
+    "esbuild": "0.28.2",
+    "leaflet": "1.9.4",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
+  }
+}

@@ -1,0 +1,50 @@
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: transparent;
+  color: #e6edf2;
+  font: 12px/1 "Segoe UI", system-ui, sans-serif;
+}
+
+#frame {
+  width: 100vw;
+  height: calc(100vh - 28px);
+  overflow: hidden;
+  border: 2px solid #10151a;
+  border-radius: 10px;
+  background: #16201f;
+}
+
+body.round #frame {
+  border-radius: 50%;
+}
+
+#map {
+  width: 100%;
+  height: 100%;
+  background: transparent;
+}
+
+#age {
+  width: max-content;
+  margin: 4px auto 0;
+  padding: 5px 9px;
+  border-radius: 10px;
+  background: rgb(16 21 26 / 85%);
+}
+
+/* Ao mudar de lugar, dá para arrastar por qualquer parte. */
+body.moving {
+  cursor: move;
+  -webkit-app-region: drag;
+}
+
+body.moving #frame {
+  border: 3px dashed #ffb347;
+}

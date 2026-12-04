@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:"
+    />
+    <title>The Isle Tracker</title>
+    <link rel="stylesheet" href="app.css" />
+  </head>
+  <body>
+    <div id="map"></div>
+    <aside id="panel">
+      <h1>The Isle Tracker</h1>
+      <div id="mini-screen-row" hidden>
+        <h2>Tela do minimapa</h2>
+        <div class="row" id="mini-screens"></div>
+      </div>
+      <p id="status">No jogo, aperte Tab e clique em Asset Location.</p>
+      <dl id="details" hidden>
+        <dt>X</dt>
+        <dd id="x"></dd>
+        <dt>Y</dt>
+        <dd id="y"></dd>
+        <dt>Altura</dt>
+        <dd id="z"></dd>
+        <dt>Último passo</dt>
+        <dd id="step"></dd>
+        <dt>Lida às</dt>
+        <dd id="time"></dd>
+      </dl>
+      <label><input type="checkbox" id="follow" checked /> Seguir minha posição</label>
+      <button id="clear" type="button">Limpar caminho</button>
+      <p id="provisional" hidden>
+        Mapa provisório: sua posição ainda não foi conferida no jogo.
+      </p>
+
+      <section id="guide-box" hidden>
+        <h2>Caminho até: <span id="guide-name"></span></h2>
+        <p id="guide-text" role="status"></p>
+        <button id="guide-cancel" type="button">Cancelar caminho</button>
+      </section>
+
+      <section id="nearest-box" hidden>
+        <h2>Mais perto de cada tipo</h2>
+        <p class="note">Clique em um para ir até lá. Ou clique no mapa.</p>
+        <ul id="nearest"></ul>
+      </section>
+
+      <section>
+        <h2>Minimapa</h2>
+        <p class="note">Aparece por cima do jogo quando você minimiza o app.</p>
+        <label><input type="checkbox" id="mini-with-app" /> Mostrar também com o app aberto</label>
+        <label>Tamanho <input type="range" id="mini-size" min="160" max="520" step="10" /></label>
+        <label>Visibilidade <input type="range" id="mini-opacity" min="0.2" max="1" step="0.05" /></label>
+        <label>
+          Formato
+          <select id="mini-shape">
+            <option value="round">Redondo</option>
+            <option value="square">Quadrado</option>
+          </select>
+        </label>
+        <div class="row">
+          <button id="mini-out" type="button">Afastar</button>
+          <button id="mini-in" type="button">Aproximar</button>
+        </div>
+        <button id="mini-move" type="button">Mudar de lugar</button>
+        <dl id="shortcuts">
+          <dt>Trocar app e minimapa</dt>
+          <dd>Ctrl+Alt+M</dd>
+          <dt>Mudar o minimapa de tela</dt>
+          <dd>Ctrl+Alt+N</dd>
+          <dt>Aproximar</dt>
+          <dd>Ctrl+Alt+PageUp</dd>
+          <dt>Afastar</dt>
+          <dd>Ctrl+Alt+PageDown</dd>
+        </dl>
+        <p id="shortcut-message" hidden></p>
+      </section>
+
+      <section>
+        <h2>Marcar onde estou</h2>
+        <form id="place-form">
+          <label>Tipo <select id="place-category"></select></label>
+          <label>Nome <input id="place-name" maxlength="60" placeholder="Opcional" /></label>
+          <label id="radius-row" hidden>
+            Raio em metros
+            <input id="place-radius" type="number" min="10" max="3000" step="10" value="300" required />
+          </label>
+          <button id="place-add" type="submit" disabled>Marcar</button>
+        </form>
+        <p id="place-message" role="status"></p>
+      </section>
+
+      <section>
+        <h2>Mostrar no mapa</h2>
+        <label id="base-row" hidden>Fundo <select id="base"></select></label>
+        <label id="names-row" hidden><input type="checkbox" id="names" checked /> Nomes dos lugares</label>
+        <label id="paint-row" hidden><input type="checkbox" id="paint" /> Pintar água e lama</label>
+        <div id="filters"></div>
+        <p class="note">Os animais prontos podem estar desatualizados.</p>
+      </section>
+    </aside>
+    <script src="app.js"></script>
+  </body>
+</html>

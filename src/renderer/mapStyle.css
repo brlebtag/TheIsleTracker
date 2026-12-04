@@ -1,0 +1,21 @@
+.player svg {
+  display: block;
+}
+
+.grid-label {
+  color: #7f959c;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.badge img {
+  position: absolute;
+  width: var(--badge, 22px);
+  height: var(--badge, 22px);
+  transform: translate(-50%, -50%);
+}
+
+.my-place img {
+  width: calc(var(--badge, 22px) + 8px);
+  height: calc(var(--badge, 22px) + 8px);
+}
