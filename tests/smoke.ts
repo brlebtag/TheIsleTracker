@@ -275,12 +275,16 @@ async function checkMap(folder: string): Promise<void> {
   }
   const setBase = (index: number) =>
     page(`(() => { const s = document.getElementById("base"); s.selectedIndex = ${index}; s.dispatchEvent(new Event("change")); })()`);
-  expectEqual("há três fundos", await page(`document.getElementById("base").options.length`), 3);
-  await setBase(2);
-  await wait(900);
-  expectEqual("fundo noturno abre", await page(`document.querySelector(".map-image").naturalWidth`), 2500);
-  await photo(window, "smoke-noturno.png");
-  await setBase(0);
+  // Os fundos antigos são opcionais: o teste confere os que existirem.
+  const bases = ready.bases.length;
+  expectEqual("um botão para cada fundo", await page(`document.getElementById("base").options.length`), bases);
+  expectEqual("escolha de fundo só aparece com mais de um", await page(`document.getElementById("base-row").hidden`), bases < 2);
+  if (bases > 1) {
+    await setBase(bases - 1);
+    await wait(900);
+    expectEqual("outro fundo abre", await page(`document.querySelector(".map-image").naturalWidth > 0`), true);
+    await setBase(0);
+  }
   await wait(400);
   await photo(window, "smoke-mapa.png");
   await page(`document.getElementById("names").click()`);
