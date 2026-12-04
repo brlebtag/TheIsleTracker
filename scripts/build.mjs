@@ -78,7 +78,13 @@ if (hasDrawn || hasBosch) {
   if (existsSync(pointsSource)) {
     const ready = importPoints(await readFile(pointsSource, "utf8"));
     map.points = ready.points;
-    map.names.push(...ready.names);
+    // Os nomes de lagos do islemaps que caem no oceano eram de ilhas que não existem mais.
+    // Os nomes do Bosch ficam: "Port", "East Coast" e "Delta Bay" marcam o mar de propósito.
+    const lakes = inOcean ? ready.names.filter(({ at }) => !inOcean(at)) : ready.names;
+    if (lakes.length < ready.names.length) {
+      console.log(`Oceano: tirei ${ready.names.length - lakes.length} nomes de lagos que caíam no mar`);
+    }
+    map.names.push(...lakes);
     const bounds = ready.imageBounds;
     for (const [label, image] of [["Antigo", "fundo-claro.png"], ["Antigo, à noite", "fundo-noturno.png"]]) {
       const file = `data/islemaps/${image}`;

@@ -243,7 +243,7 @@ async function checkMap(folder: string): Promise<void> {
     await page(`document.querySelector(".map-image").getBoundingClientRect().right <= document.getElementById("panel").getBoundingClientRect().left`),
     true,
   );
-  expectEqual("nomes aparecem", await amount(".place-name"), 35);
+  expectEqual("nomes aparecem", await amount(".place-name"), (JSON.parse(await readFile(mapFile, "utf8")) as MapData).names.length);
   expectEqual("camadas antigas começam desligadas", await amount(".overlay-old-migration, .overlay-old-sanctuary"), 0);
   expectEqual("imagem das estruturas aparece", await page(`document.querySelector(".overlay-structure").naturalWidth`), 2500);
   const ready = JSON.parse(await readFile(mapFile, "utf8")) as MapData;
