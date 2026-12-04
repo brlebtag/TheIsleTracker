@@ -110,6 +110,8 @@ export class MapLayers {
   private active = true;
   private stale = false;
   private readonly layer = L.layerGroup();
+  /** Nomes das zonas, para caberem na largura de cada uma a cada zoom. */
+  private tags: { text: HTMLElement; bounds: L.LatLngBounds }[] = [];
   private readonly map: L.Map;
 
   constructor(
@@ -126,6 +128,7 @@ export class MapLayers {
       map.getContainer().classList.toggle("far", zoom < -2.5);
     };
     map.on("zoomend", resize);
+    map.on("zoomend", () => this.fitTags());
     resize();
   }
 
@@ -171,6 +174,7 @@ export class MapLayers {
     this.stale = !this.active;
     if (!this.active) return;
     this.layer.clearLayers();
+    this.tags = [];
     for (const overlay of this.shown(this.overlays)) this.drawOverlay(overlay);
     for (const zone of this.shown(this.zones)) this.drawZone(zone);
     for (const point of this.shown(this.points)) this.drawPoint(point);
@@ -257,24 +261,43 @@ export class MapLayers {
     this.goable(this.tip(shape, label, true), label, "", null);
     shape.addTo(this.layer);
     // No minimapa, a etiqueta cobriria demais. Lá basta o contorno.
-    if (highlighted && this.options.interactive) this.drawTag(category, zone, shape.getCenter());
+    if (highlighted && this.options.interactive) this.drawTag(category, zone, shape);
   }
 
   /**
    * O nome fica no meio da zona, meio transparente, por cima da área.
    * De longe, só o nome aparece; a cor diz o tipo.
    */
-  private drawTag(category: Category, zone: DrawnZone, center: L.LatLng): void {
+  private drawTag(category: Category, zone: DrawnZone, shape: L.Polygon): void {
     const tag = create("span");
     tag.append(create("span", `${category.label} · `, "tag-kind"), zone.name);
     tag.style.setProperty("--tag", category.color);
-    L.marker(center, {
+    L.marker(shape.getCenter(), {
       icon: L.divIcon({ className: `zone-tag tag-${category.id}`, html: tag, iconSize: [0, 0] }),
       interactive: false,
       keyboard: false,
       // Os ícones ficam por cima do nome.
       zIndexOffset: -1000,
     }).addTo(this.layer);
+    this.tags.push({ text: tag, bounds: shape.getBounds() });
+    this.fitTags();
+  }
+
+  /**
+   * O nome quebra em linhas para caber dentro da zona, no zoom de agora.
+   * Se mesmo assim não couber, some até você aproximar.
+   */
+  private fitTags(): void {
+    for (const { text, bounds } of this.tags) {
+      const corner = this.map.project(bounds.getNorthEast());
+      const other = this.map.project(bounds.getSouthWest());
+      const width = (corner.x - other.x) * 0.7;
+      const height = (other.y - corner.y) * 0.7;
+      text.style.visibility = "";
+      text.style.maxWidth = `${Math.round(width)}px`;
+      const fits = text.scrollWidth <= width && text.offsetHeight <= height;
+      text.style.visibility = fits ? "" : "hidden";
+    }
   }
 
   private drawPoint({ category, name, point }: DrawnPoint): void {

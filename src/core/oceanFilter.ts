@@ -1,4 +1,27 @@
 import type { WorldBounds, WorldPair } from "./mapData";
+import type { Rgba } from "./paintedSpots";
+
+/**
+ * Apaga da pintura o que cai no meio do oceano, como rios de ilhas que não existem mais.
+ * Devolve quantos pixels pintados foram apagados.
+ */
+export function eraseOcean(image: Rgba, bounds: WorldBounds, inOcean: (at: WorldPair) => boolean): number {
+  const { width, height, pixels } = image;
+  const xPerPixel = (bounds.maxX - bounds.minX) / height;
+  const yPerPixel = (bounds.maxY - bounds.minY) / width;
+  let erased = 0;
+  for (let row = 0; row < height; row += 1) {
+    for (let column = 0; column < width; column += 1) {
+      const alpha = (row * width + column) * 4 + 3;
+      if (pixels[alpha] === 0) continue;
+      const at: WorldPair = [bounds.minX + (row + 0.5) * xPerPixel, bounds.minY + (column + 0.5) * yPerPixel];
+      if (!inOcean(at)) continue;
+      pixels[alpha] = 0;
+      erased += 1;
+    }
+  }
+  return erased;
+}
 
 interface Alpha {
   width: number;

@@ -2,9 +2,9 @@ import { build } from "esbuild";
 import { existsSync } from "node:fs";
 import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { importMap } from "../src/core/mapImport.ts";
-import { paintedSpots, readPngAlpha } from "../src/core/paintedSpots.ts";
+import { paintedSpots, readPng, readPngAlpha, writePng } from "../src/core/paintedSpots.ts";
 import { importPoints } from "../src/core/pointsImport.ts";
-import { oceanTest } from "../src/core/oceanFilter.ts";
+import { eraseOcean, oceanTest } from "../src/core/oceanFilter.ts";
 import { clusterSpots } from "../src/core/spotClusters.ts";
 
 await rm("dist", { recursive: true, force: true });
@@ -70,6 +70,11 @@ if (hasDrawn || hasBosch) {
     await cp(mapImage, "dist/mapa.webp");
   }
 
+  // O mapa do oceano sai de npm run desenhar. Sem ele, nada é tirado do mar.
+  const inOcean = existsSync(oceanFile) ? oceanTest(readPngAlpha(await readFile(oceanFile)), mapBounds) : null;
+  /** Pinturas do islemaps que vêm de um mapa antigo e podem cair no mar de hoje. */
+  const CLEAN_OCEAN = ["water", "mud", "structure"];
+
   if (existsSync(pointsSource)) {
     const ready = importPoints(await readFile(pointsSource, "utf8"));
     map.points = ready.points;
@@ -91,18 +96,25 @@ if (hasDrawn || hasBosch) {
     for (const [category, image] of overlays) {
       const file = `data/islemaps/${image}`;
       if (!existsSync(file)) continue;
-      const alpha = readPngAlpha(await readFile(file));
+      if (inOcean && CLEAN_OCEAN.includes(category)) {
+        // Apaga a pintura que cai no meio do oceano e grava a imagem limpa.
+        const picture = readPng(await readFile(file));
+        const erased = eraseOcean(picture, bounds, inOcean);
+        console.log(`Oceano: apaguei ${erased} pixels de ${image}`);
+        await writeFile(`dist/${image}`, writePng(picture));
+      } else {
+        await cp(file, `dist/${image}`);
+      }
+      const alpha = readPngAlpha(await readFile(`dist/${image}`));
       const spots = paintedSpots(alpha, bounds, CELL_PIXELS);
       const cell = ((bounds.maxX - bounds.minX) / alpha.height) * CELL_PIXELS;
       const markers = WITH_MARKERS.includes(category) ? clusterSpots(spots, cell, ICON_TILE) : [];
       map.overlays.push({ category, image, bounds, spots, markers });
-      await cp(file, `dist/${image}`);
     }
   }
 
-  // Tira os pontos prontos que caem no meio do oceano (o mapa do oceano sai de npm run desenhar).
-  if (existsSync(oceanFile)) {
-    const inOcean = oceanTest(readPngAlpha(await readFile(oceanFile)), mapBounds);
+  // Tira os pontos prontos que caem no meio do oceano.
+  if (inOcean) {
     const before = map.points.length + map.overlays.reduce((n, o) => n + o.markers.length, 0);
     map.points = map.points.filter(({ at }) => !inOcean(at));
     for (const overlay of map.overlays) {

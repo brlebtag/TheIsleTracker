@@ -87,7 +87,7 @@ Para usar, coloque os arquivos nestas pastas e rode `npm start` de novo:
 | `data/islemaps/pontos.json` | Animais, sal, estruturas e nomes das águas |
 | `data/islemaps/agua.png` e `lama.png` | Onde há água e lama |
 
-O `.gitignore` deixa essas pastas fora do Git, para não serem enviadas por engano. Pontos prontos que caem no meio do oceano são descartados ao montar o app.
+O `.gitignore` deixa essas pastas fora do Git, para não serem enviadas por engano. Pontos prontos e pinturas de água, lama e estruturas que caem no meio do oceano são descartados ao montar o app.
 
 ### Corrigir o mapa desenhado
 

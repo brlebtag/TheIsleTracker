@@ -24,7 +24,10 @@
   font-size: 15px;
   font-weight: 800;
   letter-spacing: 0.5px;
-  white-space: nowrap;
+  /* Quebra entre as palavras; a largura máxima vem da largura da zona. */
+  width: max-content;
+  line-height: 1.1;
+  text-align: center;
   text-shadow: 0 0 3px #0b1014, 0 0 6px #0b1014;
   pointer-events: none;
 }
