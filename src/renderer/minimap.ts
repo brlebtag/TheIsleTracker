@@ -100,7 +100,7 @@ async function start(): Promise<void> {
   const [base] = data?.bases ?? [];
   if (base) drawBase(map, base);
   else drawGrid(map);
-  await loadIcons(data?.icons ?? {});
+  await loadIcons();
   layers.setPlaces(await window.tracker.loadPlaces().catch(() => []));
   if (data) layers.setMap(data);
 }

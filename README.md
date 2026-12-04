@@ -86,7 +86,6 @@ Para usar, coloque os arquivos nestas pastas e rode `npm start` de novo:
 | `data/bosch/map-tracker-data.js` | Zonas e nomes dos lugares |
 | `data/islemaps/pontos.json` | Animais, sal, estruturas e nomes das águas |
 | `data/islemaps/agua.png` e `lama.png` | Onde há água e lama |
-| `data/islemaps/icones/` | Desenhos dos ícones |
 
 O `.gitignore` deixa essas pastas fora do Git, para não serem enviadas por engano.
 

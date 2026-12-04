@@ -1,20 +1,8 @@
 import { findCategory } from "../core/places";
+import { OWN_ICONS } from "./ownIcons";
 
 const SIZE = 64;
 const DARK = "#10151a";
-
-const svg = (body: string) =>
-  `data:image/svg+xml,${encodeURIComponent(
-    `<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100" fill="#fff">${body}</svg>`,
-  )}`;
-
-/** Desenhos feitos para este app. Valem quando o mapa pronto não traz outro. */
-const OWN_ICONS: Record<string, string> = {
-  fish: svg(`<path d="M4 50C18 26 48 22 70 44L94 26V74L70 56C48 78 18 74 4 50Z"/><circle cx="26" cy="46" r="5" fill="#000"/>`),
-  plant: svg(`<path d="M14 88C10 40 40 10 90 10C92 62 64 90 30 80L22 94Z"/>`),
-  danger: svg(`<path fill-rule="evenodd" d="M50 8L96 90H4ZM45 36V64H55V36ZM45 70V80H55V70Z"/>`),
-  spawn: svg(`<path d="M50 6C72 6 86 42 86 62C86 82 70 94 50 94C30 94 14 82 14 62C14 42 28 6 50 6Z"/>`),
-};
 
 const images = new Map<string, HTMLImageElement>();
 const badges = new Map<string, string>();
@@ -30,8 +18,8 @@ function open(source: string): Promise<HTMLImageElement> {
 }
 
 /** Abre os desenhos. Um desenho com defeito é ignorado, e o tipo fica só com a cor. */
-export async function loadIcons(sources: Record<string, string>): Promise<void> {
-  const all = Object.entries({ ...OWN_ICONS, ...sources });
+export async function loadIcons(): Promise<void> {
+  const all = Object.entries(OWN_ICONS);
   await Promise.all(
     all.map(async ([category, source]) => {
       try {

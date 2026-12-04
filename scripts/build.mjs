@@ -43,12 +43,6 @@ const CELL_PIXELS = 5;
 const ICON_TILE = 60_000;
 /** Só a água e a lama viram ícones. As outras imagens continuam pintadas. */
 const WITH_MARKERS = ["water", "mud"];
-const ICON_FILES = {
-  boar: "boarIcon", deer: "deerIcon", goat: "goatIcon", rabbit: "bunnyIcon",
-  chicken: "chickenIcon", turtle: "turtleIcon", frog: "frogIcon", crab: "crabIcon",
-  teno: "tenoIcon", "other-animal": "animalIcon", water: "waterDropletIcon",
-  mud: "mudIcon", salt: "saltIcon", structure: "structureIcon",
-};
 
 if (existsSync(mapImage) && existsSync(mapSource)) {
   const { bounds: mapBounds, zones, names } = importMap(await readFile(mapSource, "utf8"));
@@ -58,7 +52,6 @@ if (existsSync(mapImage) && existsSync(mapSource)) {
     points: [],
     overlays: [],
     names,
-    icons: {},
   };
   await cp(mapImage, "dist/mapa.webp");
 
@@ -72,11 +65,6 @@ if (existsSync(mapImage) && existsSync(mapSource)) {
       if (!existsSync(file)) continue;
       map.bases.push({ label, image, bounds });
       await cp(file, `dist/${image}`);
-    }
-    for (const [category, name] of Object.entries(ICON_FILES)) {
-      const file = `data/islemaps/icones/${name}.png`;
-      if (!existsSync(file)) continue;
-      map.icons[category] = `data:image/png;base64,${(await readFile(file)).toString("base64")}`;
     }
     const overlays = [
       ["old-migration", "migracao.png"],

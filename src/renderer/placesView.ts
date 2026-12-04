@@ -60,7 +60,7 @@ export class PlacesView {
   }
 
   async load(): Promise<void> {
-    await this.showIcons({});
+    await this.showIcons();
     try {
       this.places = await window.tracker.loadPlaces();
     } catch {
@@ -74,7 +74,6 @@ export class PlacesView {
 
   async setMap(data: MapData): Promise<void> {
     element("paint-row").hidden = false;
-    await this.showIcons(data.icons);
     this.layers.setMap(data);
     this.refreshPanel();
   }
@@ -86,8 +85,8 @@ export class PlacesView {
     this.redrawNearest();
   }
 
-  private async showIcons(sources: Record<string, string>): Promise<void> {
-    await loadIcons(sources);
+  private async showIcons(): Promise<void> {
+    await loadIcons();
     for (const [id, image] of this.filterIcons) image.src = badge(id);
   }
 

@@ -53,6 +53,4 @@ export interface MapData {
   points: ReadyPoint[];
   overlays: ReadyOverlay[];
   names: PlaceName[];
-  /** Desenho branco de cada tipo. */
-  icons: Record<string, string>;
 }
