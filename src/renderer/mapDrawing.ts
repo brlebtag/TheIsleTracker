@@ -29,8 +29,30 @@ export function drawGrid(map: L.Map): void {
 
 export function drawBase(map: L.Map, base: BaseMap): L.ImageOverlay {
   const image = L.imageOverlay(base.image, toBounds(base.bounds), { className: "map-image" });
+  // Ao trocar de fundo, a cor do mar muda junto.
+  image.on("load", () => paintSea(map, image.getElement()));
   image.addTo(map).bringToBack();
   return image;
+}
+
+/**
+ * Pinta o que fica fora da imagem com a cor do mar do canto dela.
+ * Assim o oceano parece não ter fim.
+ */
+function paintSea(map: L.Map, picture: HTMLImageElement | undefined): void {
+  if (!picture) return;
+  const canvas = document.createElement("canvas");
+  canvas.width = 1;
+  canvas.height = 1;
+  const paint = canvas.getContext("2d");
+  if (!paint) return;
+  paint.drawImage(picture, 2, 2, 1, 1, 0, 0, 1, 1);
+  try {
+    const [red, green, blue] = paint.getImageData(0, 0, 1, 1).data;
+    map.getContainer().style.background = `rgb(${red} ${green} ${blue})`;
+  } catch {
+    // Sem permissão para ler a imagem: fica o fundo de sempre.
+  }
 }
 
 export function drawNames(layer: L.LayerGroup, names: PlaceName[]): void {

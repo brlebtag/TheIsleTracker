@@ -238,6 +238,7 @@ async function checkMap(folder: string): Promise<void> {
   const amount = (selector: string) => page<number>(`document.querySelectorAll("${selector}").length`);
   await wait(800);
   expectEqual("o app abre o mapa desenhado", await page(`(() => { const i = document.querySelector(".map-image"); return i.src.endsWith("mapa-desenhado.png") && i.naturalWidth === 1950; })()`), true);
+  expectEqual("em volta da ilha é oceano", await page(`document.getElementById("map").style.background`), "rgb(31, 63, 99)");
   expectEqual(
     "painel não cobre a ilha",
     await page(`document.querySelector(".map-image").getBoundingClientRect().right <= document.getElementById("panel").getBoundingClientRect().left`),
@@ -288,6 +289,7 @@ async function checkMap(folder: string): Promise<void> {
     await setBase(bases - 1);
     await wait(900);
     expectEqual("outro fundo abre", await page(`document.querySelector(".map-image").naturalWidth > 0`), true);
+    expectEqual("com a foto, o mar em volta segue a cor da foto", await page(`document.getElementById("map").style.background`) !== "rgb(31, 63, 99)", true);
     await setBase(0);
   }
   await wait(400);
